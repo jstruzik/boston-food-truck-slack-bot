@@ -12,7 +12,7 @@ function sendFoodTruckList() {
 		if (!error && response.statusCode == 200) {
 			truck_info = JSON.parse(body);
 
-			var found_trucks = [];
+			var found_trucks = {};
 			var current_date = new Date();
 			var current_day = current_date.getDay();
 
@@ -39,8 +39,10 @@ function sendFoodTruckList() {
 							}
 						}
 					}
+					if (Object.keys(found_trucks).length > 0) {
+						sendSlackReponse(found_trucks);
+					}
 				}
-				sendSlackReponse(found_trucks);
 			});
 		}
 	});
@@ -48,6 +50,9 @@ function sendFoodTruckList() {
 
 // Maps the truck information with the found location trucks.
 function mapTruck(truck_info, found_truck) {
+	found_truck.name_url = '';
+	found_truck.yelp_rating_emoji = '';
+	found_truck.type_emoji = '';
 	for (var i = 0; i < truck_info.length; i++) {
 		if (truck_info[i].route_name.toUpperCase() === found_truck.truck_route.toUpperCase()) {
 			found_truck.name_url = 'https://twitter.com/' + truck_info[i].twitter;
@@ -61,10 +66,10 @@ function mapTruck(truck_info, found_truck) {
 
 // Parses the Yelp rating into :star: emojis.
 function parseYelpRating(rating) {
-	var rating_int = parseInt(rating);
-	var rating_str = ':star:';
+	var rating_int = parseInt(rating, 10);
+	var rating_str = '';
 
-	for (var i = 0; i < rating_int - 1; i++) {
+	for (var i = 0; i < rating_int; i++) {
 		rating_str = rating_str + ':star:';
 	}
 
